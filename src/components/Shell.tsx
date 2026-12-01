@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { loadHidden } from '@/client/prefs'
 import { useKb } from '@/client/store'
 import type { Env } from '@/core/env'
 import { EnvToggle } from './EnvToggle'
@@ -43,6 +44,7 @@ export function Shell({ children, env, version }: { children: ReactNode; env?: E
 
   useEffect(() => {
     connect()
+    useKb.setState((s) => ({ filters: { ...s.filters, hidden: loadHidden() } }))
   }, [connect])
 
   useEffect(() => {

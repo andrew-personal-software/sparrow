@@ -14,6 +14,7 @@ import {
   uploadAttachment as apiUploadAttachment,
 } from './api'
 import { loadCachedIndex, saveCachedIndex } from './cache'
+import { saveHidden } from './prefs'
 import { flushEntry, loadOutbox, saveOutbox, type OutboxDeps, type OutboxEntry } from './outbox'
 import { VERSION } from '@/core/version'
 
@@ -415,6 +416,7 @@ export const useKb = create<KbStore>()((set, get) => {
 
     setFilters(p) {
       set((s) => ({ filters: { ...s.filters, ...p } }))
+      if (p.hidden) saveHidden(p.hidden)
     },
 
     dismissToast(id) {
