@@ -25,7 +25,8 @@ export type DemoState = {
   attachments: Record<string, DemoAttachment[]>
 }
 
-const KEY = 'sparrow-demo'
+// Bump the suffix when the seed changes, so visitors with old data get the new seed.
+const KEY = 'sparrow-demo-v2'
 const ME = { username: 'demo', admin: true }
 const MAX_DEMO_BYTES = 2 * 1024 * 1024
 

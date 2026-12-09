@@ -17,12 +17,6 @@ const DRAFTS: Draft[] = [
   { id: 'SPAR-6', title: 'Move subtasks with their parent', status: 'todo', parent: 'SPAR-4', links: [{ type: 'blocks', id: 'SPAR-7' }] },
   { id: 'SPAR-7', title: 'Project-level burndown chart', status: 'backlog', due: dueIn(10) },
   { id: 'SPAR-8', title: 'Keyboard shortcuts', status: 'todo', body: 'Press `c` to create a task and `/` to search.', due: dueIn(1) },
-  { id: 'CROW-1', title: 'Infinite canvas with pan and zoom', status: 'done' },
-  { id: 'CROW-2', title: 'Link previews on URL nodes', status: 'in-progress', refs: [{ url: 'https://ogp.me', label: 'Open Graph protocol' }] },
-  { id: 'CROW-3', title: 'Undo and redo', status: 'todo', comments: [{ at: ago(2), author: 'robin', body: 'Could this share the history stack with node moves?' }] },
-  { id: 'CROW-4', title: 'Export a board as PNG', status: 'backlog' },
-  { id: 'TASK-1', title: 'Try the demo: drag this card to "In progress"', status: 'todo', body: 'Everything you change here is saved in this browser only. Use **Reset** in the top bar to start over.' },
-  { id: 'TASK-2', title: 'Open a card to edit its title, body and links', status: 'todo' },
 ]
 
 export function seed(): DemoState {
@@ -64,7 +58,6 @@ export function seed(): DemoState {
     },
     projects: [
       project('SPAR', 'sparrow', PROJECT_COLORS[0], count('SPAR')),
-      project('CROW', 'crow', PROJECT_COLORS[3], count('CROW')),
       project('TASK', 'Inbox', PROJECT_COLORS[11], count('TASK')),
     ],
     tasks,
