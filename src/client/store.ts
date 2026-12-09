@@ -8,6 +8,7 @@ import {
   applyOp as apiApplyOp,
   createProject as apiCreateProject,
   createTask as apiCreateTask,
+  openEvents,
   removeAttachment as apiRemoveAttachment,
   removeTask as apiRemoveTask,
   updateProject as apiUpdateProject,
@@ -63,7 +64,7 @@ type KbStore = {
   dismissToast(id: string): void
 }
 
-let eventSource: EventSource | null = null
+let eventSource: ReturnType<typeof openEvents> | null = null
 let connecting = false
 let retry: ReturnType<typeof setTimeout> | undefined
 let reopen: (() => void) | null = null
@@ -165,7 +166,7 @@ export const useKb = create<KbStore>()((set, get) => {
 
       function open(): void {
         const rev = get().rev
-        const es = new EventSource('/api/events' + (rev ? '?rev=' + encodeURIComponent(rev) : ''))
+        const es = openEvents(rev)
         eventSource = es
         es.onopen = () => {
           set({ connected: true, offline: false })
