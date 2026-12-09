@@ -25,7 +25,8 @@ export type DemoState = {
   attachments: Record<string, DemoAttachment[]>
 }
 
-const KEY = 'sparrow-demo'
+// Bump the suffix when the seed changes, so visitors with old data get the new seed.
+const KEY = 'sparrow-demo-v2'
 const ME = { username: 'demo', admin: true }
 const MAX_DEMO_BYTES = 2 * 1024 * 1024
 
@@ -313,7 +314,8 @@ export const demo = {
         if (project && project !== parent.project) throw new KbError('usage', `${project} task cannot have parent ${parent.id} from another project`)
         project = parent.project
       }
-      project ??= INBOX
+      // The demo has no inbox project, so tasks without one go to the first project.
+      project ??= db().projects.some((p) => p.key === INBOX) ? INBOX : db().projects[0]?.key ?? INBOX
       const status = input.status ?? columnByRole(db().config, 'ready').key
       const at = now()
       const task: DemoTask = {
