@@ -314,8 +314,7 @@ export const demo = {
         if (project && project !== parent.project) throw new KbError('usage', `${project} task cannot have parent ${parent.id} from another project`)
         project = parent.project
       }
-      // The demo has no inbox project, so tasks without one go to the first project.
-      project ??= db().projects.some((p) => p.key === INBOX) ? INBOX : db().projects[0]?.key ?? INBOX
+      project ??= INBOX
       const status = input.status ?? columnByRole(db().config, 'ready').key
       const at = now()
       const task: DemoTask = {
