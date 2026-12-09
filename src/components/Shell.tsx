@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { loadHidden } from '@/client/prefs'
+import { useLiveVersion } from '@/client/live-version'
 import { useKb } from '@/client/store'
 import type { Env } from '@/core/env'
 import { EnvToggle } from './EnvToggle'
@@ -25,7 +26,8 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
-export function Shell({ children, env, version }: { children: ReactNode; env?: Env; version: string }) {
+export function Shell({ children, env, version: built }: { children: ReactNode; env?: Env; version: string }) {
+  const version = useLiveVersion(built)
   const pathname = usePathname()
   const connect = useKb((s) => s.connect)
   const q = useKb((s) => s.filters.q)
