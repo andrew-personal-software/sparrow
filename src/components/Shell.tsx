@@ -10,6 +10,7 @@ import type { Env } from '@/core/env'
 import { EnvToggle } from './EnvToggle'
 import { Filters } from './Filters'
 import { FilterSheet } from './mobile/FilterSheet'
+import { DemoBar } from './DemoBar'
 import { OfflineBar } from './OfflineBar'
 import { QuickCreate } from './QuickCreate'
 import { TaskPanel } from './TaskPanel'
@@ -70,6 +71,7 @@ export function Shell({ children, env, version }: { children: ReactNode; env?: E
 
   return (
     <div className="flex h-dvh flex-col">
+      <DemoBar />
       <OfflineBar />
       {phone && (
         <header className="flex items-center justify-between border-b border-gray-200 px-4 py-2 md:hidden">

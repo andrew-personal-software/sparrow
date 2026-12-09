@@ -8,3 +8,7 @@ export function storageKey(name: string): string {
   const env = devEnv()
   return env ? `${name}:${env}` : name
 }
+
+// Set by the demo build (`NEXT_PUBLIC_DEMO=1`), served at /sparrow with all data in browser storage.
+export const DEMO = process.env.NEXT_PUBLIC_DEMO === '1'
+export const BASE_PATH = DEMO ? '/sparrow' : ''

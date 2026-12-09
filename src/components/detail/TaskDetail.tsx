@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation'
 import type { Backlink, Link as TaskLink, LinkType, Ref, TaskView } from '@/core'
 import { columnByRole, isDone } from '@/core/columns'
 import { formatSize, isInlineImage } from '@/core/mime'
-import { ApiError } from '@/client/api'
+import { ApiError, attachmentUrl } from '@/client/api'
+import { BASE_PATH } from '@/client/env'
 import { useKb, useProject } from '@/client/store'
 import { Markdown } from '@/components/Markdown'
 import { ProjectSquare } from '@/components/ProjectSquare'
@@ -579,7 +580,7 @@ function Attachments({ task }: { task: TaskView }) {
     <div className="space-y-2 text-sm">
       <ul className="space-y-2">
         {task.attachments.map((a) => {
-          const url = `/api/tasks/${task.id}/attachments/${a.id}`
+          const url = attachmentUrl(task.id, a.id)
           return (
             <li key={a.id}>
               {isInlineImage(a.mime) && (
@@ -731,7 +732,7 @@ export function TaskDetail({ id: requested, fullPage = false }: { id: string; fu
     return <div className="p-4 text-sm text-gray-500">Loading…</div>
   }
   async function copyUrl(): Promise<void> {
-    await navigator.clipboard.writeText(`${window.location.origin}/t/${task.id}`)
+    await navigator.clipboard.writeText(`${window.location.origin}${BASE_PATH}/t/${task.id}`)
     setCopied(true)
     setTimeout(() => setCopied(false), 500)
   }
