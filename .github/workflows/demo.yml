@@ -1,0 +1,36 @@
+name: demo
+
+# Deploys the demo build (NEXT_PUBLIC_DEMO=1) to its Vercel project, which the portfolio site serves at /sparrow.
+# A CLI deploy with a token, because Vercel's Hobby plan can't build from this org's repos.
+# Needs the VERCEL_TOKEN secret and the VERCEL_ORG_ID and VERCEL_PROJECT_ID variables; skipped until they are set.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  vercel:
+    if: vars.VERCEL_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      NEXT_PUBLIC_DEMO: "1"
+      VERCEL: pnpm dlx vercel@68.6.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: $VERCEL pull --yes --environment=production --token "$VERCEL_TOKEN"
+      - run: $VERCEL build --prod --token "$VERCEL_TOKEN"
+      - run: $VERCEL deploy --prebuilt --prod --token "$VERCEL_TOKEN"
