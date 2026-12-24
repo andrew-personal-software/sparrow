@@ -1,4 +1,3 @@
-import { gzipSync } from 'node:zlib'
 import { canSee, checkCreate, createTask, KbError, viewTask, visibleIndex } from '@/core'
 import type { CreateInput } from '@/core'
 import { requireIdentity, requireUser } from '@/server/auth'
@@ -13,14 +12,7 @@ export async function GET(req: Request): Promise<Response> {
     const state = getState()
     const etag = `"${userRev(state.rev, id.username)}"`
     if (req.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { ETag: etag } })
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', ETag: etag, Vary: 'Accept-Encoding' }
-    const json = JSON.stringify(visibleIndex(state.index, id))
-    // Next 16.4 hands route-handler Content-Type to its compression middleware as an array, which it then refuses to compress.
-    if (/\bgzip\b/.test(req.headers.get('accept-encoding') ?? '')) {
-      headers['Content-Encoding'] = 'gzip'
-      return new Response(gzipSync(json), { headers })
-    }
-    return new Response(json, { headers })
+    return Response.json(visibleIndex(state.index, id), { headers: { ETag: etag } })
   } catch (err) {
     return errorResponse(err)
   }

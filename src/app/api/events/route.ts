@@ -1,4 +1,3 @@
-import { constants, createGzip } from 'node:zlib'
 import { canSee, visibleIndex } from '@/core'
 import { requireUser } from '@/server/auth'
 import { onShutdown } from '@/server/shutdown'
@@ -19,8 +18,6 @@ export async function GET(req: Request): Promise<Response> {
     const id = requireUser(req)
     const state = getState()
     const clientRev = new URL(req.url).searchParams.get('rev')
-    // Gzipped by hand (see /api/tasks); a sync flush after each write keeps events from being buffered.
-    const gzip = /\bgzip\b/.test(req.headers.get('accept-encoding') ?? '') ? createGzip() : null
 
     const stream = new ReadableStream({
       start(controller) {
@@ -31,7 +28,6 @@ export async function GET(req: Request): Promise<Response> {
           offShutdown()
           clearInterval(ping)
           state.emitter.off('event', onEvent)
-          gzip?.destroy()
           try {
             controller.close()
           } catch {}
@@ -50,13 +46,8 @@ export async function GET(req: Request): Promise<Response> {
         }
 
         const send = (text: string): void => {
-          if (closed) return
-          if (!gzip) return safeEnqueue(new TextEncoder().encode(text))
-          gzip.write(text)
-          gzip.flush(constants.Z_SYNC_FLUSH)
+          if (!closed) safeEnqueue(new TextEncoder().encode(text))
         }
-        gzip?.on('data', safeEnqueue)
-        gzip?.on('error', cleanup)
 
         // Ids this user has been sent, so a task that becomes hidden is removed from their view.
         const sent = new Set<string>()
@@ -102,14 +93,10 @@ export async function GET(req: Request): Promise<Response> {
       },
     })
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive',
-      Vary: 'Accept-Encoding',
-    }
-    if (gzip) headers['Content-Encoding'] = 'gzip'
-    return new Response(stream, { headers })
+    // Next.js compresses this and flushes after each event. `no-transform` would turn that off.
+    return new Response(stream, {
+      headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' },
+    })
   } catch (err) {
     return errorResponse(err)
   }
